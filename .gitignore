@@ -1,0 +1,18 @@
+# Build artifacts
+target/
+probe/
+
+# Runtime leftovers (local launch folder)
+logs/
+replays/
+*.log
+VERA.INI
+spawn/.game-options.lock
+spawn/except.txt
+spawn/spawn.ini.bak
+spawn_result.json
+bat-launch.out
+*.test.bat
+
+# Local launcher (kept locally only)
+run-badapple.bat

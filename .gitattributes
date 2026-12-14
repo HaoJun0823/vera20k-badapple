@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.map binary
+*.bin binary
+*.mp4 binary

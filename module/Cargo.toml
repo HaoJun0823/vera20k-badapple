@@ -1,0 +1,21 @@
+[package]
+name = "bad-apple"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Bad Apple in units: a Vera20k rules.wasm that paints video frames with map objects"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+vera20k-sdk = { path = "vendor-sdk" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true
+
+[workspace]

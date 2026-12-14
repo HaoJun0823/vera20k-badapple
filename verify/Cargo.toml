@@ -1,0 +1,10 @@
+[package]
+name = "verify-bad-apple"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+vera20k-wasm-ext = { path = "E:/Projects/vera20k-autoplay-v4/crates/wasm-ext" }
+
+[workspace]
