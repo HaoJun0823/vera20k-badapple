@@ -42,17 +42,18 @@ const COUNT_BASE: usize = OFFSET_BASE + FRAME_COUNT as usize * 4;
 const EVENT_BASE: usize = COUNT_BASE + FRAME_COUNT as usize * 2;
 
 /// 图像格 (0,0) 落在地形格上的位置。生成器用同一个值铺地形，必须一致。
-const RX0: u16 = 5;
-const RY0: u16 = 52;
+/// 96x72 画面，地图 100x90：diff∈[-95,95] 贴在 W-5=95 上，雷达画布正好对齐。
+const RX0: u16 = 8;
+const RY0: u16 = 103;
 
-/// 每帧最多处理多少个事件。create 约 121 ops，500 个约 60k，稳压 100k 预算。
-/// 超过的事件留到下一帧继续，画面完整但重帧会多花 1-2 帧。
-const MAX_EVENTS_PER_TICK: usize = 500;
+/// 每帧最多处理多少个事件。实测 create~121 ops、remove~157 ops，
+/// 3000 事件最坏约 471k，稳压 500k 预算。超过的留到下一 tick 续画。
+const MAX_EVENTS_PER_TICK: usize = 3000;
 
-/// 开局静默期（sim tick 数）。GameSpeed=4 ≈ 15.6 tick/s，约 10 秒。
+/// 开局静默期（sim tick 数）。GameSpeed=8 = 90 tick/s，精确 10 秒。
 /// 引擎的 frame() 在 sim 模块里恒返回 0，不能用来计时，只能数 on_frame 次数。
 /// 设成 0 即取消延迟。
-const LEAD_IN_TICKS: u32 = 156;
+const LEAD_IN_TICKS: u32 = 900;
 
 /// 坦克类型：各版本 RA2/YR 都有。
 const PIXEL_NAME: &str = "MTNK";
@@ -219,7 +220,7 @@ fn tick() {
         let fi = (PLAYHEAD % FRAME_COUNT) as usize;
         let start_evt = u32_at(OFFSET_BASE + fi * 4) as usize;
         let count = u16_at(COUNT_BASE + fi * 2) as usize;
-        if start_evt + count * 4 > FRAMES.len() {
+        if start_evt + count * 2 > FRAMES.len() {
             return;
         }
 
@@ -233,9 +234,10 @@ fn tick() {
             EVENT_POS + MAX_EVENTS_PER_TICK
         };
         for i in EVENT_POS..limit {
-            let p = EVENT_BASE + (start_evt + i) * 4;
-            let cell = u16_at(p) as usize;
-            let op = FRAMES[p + 2];
+            // 事件打包成 u16: cell<<1 | op，省一半体积（地图文件有 8 MiB 上限）。
+            let packed = u16_at(EVENT_BASE + (start_evt + i) * 2);
+            let cell = (packed >> 1) as usize;
+            let op = (packed & 1) as u8;
             if cell >= CELLS {
                 continue;
             }

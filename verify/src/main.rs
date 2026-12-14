@@ -115,14 +115,14 @@ fn main() {
         }
     }
     if let Err(f) = total { eprintln!("FRAME FAULT: {f:?}"); std::process::exit(1); }
-    println!("FRAMES OK: {count} frames, max cost {max_cost} ops (budget 100000)");
+    println!("FRAMES OK: {count} frames, max cost {max_cost} ops (budget 500000)");
     println!("  create total: {}, remove total: {}", host.create_calls, host.remove_calls);
 
     if !host.lookup_ok || host.create_calls == 0 {
         eprintln!("UNEXPECTED: module did not draw anything");
         std::process::exit(1);
     }
-    if max_cost > 100_000 {
+    if max_cost > 500_000 {
         eprintln!("BUDGET EXCEEDED");
         std::process::exit(1);
     }

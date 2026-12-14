@@ -13,6 +13,14 @@ spawn/spawn.ini.bak
 spawn_result.json
 bat-launch.out
 *.test.bat
+.game-options.lock
+/badapple-playable.map
+/spawn/badapple-playable.map
+/spawn.ini
+/spawn/Mods/
+
+# Retail rulesmd.ini (EA copyrighted) is generated locally, not published
+/Mods/
 
 # Local launcher (kept locally only)
 run-badapple.bat

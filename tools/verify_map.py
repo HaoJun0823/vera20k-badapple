@@ -120,7 +120,7 @@ if __name__ == '__main__':
     pack = read_pack(path, 'IsoMapPack5')
     w, h = read_size(path)
     out = decompress_chunks(pack, 16 << 20)
-    expected = 48 * 36 * 11  # 48x36 个画面格，每格 11 字节（建筑由 WASM 创建）
+    expected = 96 * 72 * 11  # 96x72 个画面格，每格 11 字节（坦克由 WASM 创建）
     print(f'map header: {w}x{h}')
     print('pack bytes:', len(pack), 'decoded bytes:', len(out), 'expected:', expected)
     ok = len(out) == expected

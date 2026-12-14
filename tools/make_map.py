@@ -24,8 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "map", "badapple.map")
 
 # 必须与 WASM 模块和 make_frames.py 一致。
-GRID_W, GRID_H = 48, 36
-RX0, RY0 = 5, 52
+GRID_W, GRID_H = 96, 72
+RX0, RY0 = 8, 103
 PACK_BLOCK = 8192     # 与引擎 util/lzo.rs 一致
 PACK_LINE = 70
 CELL_BYTES = 11
@@ -33,10 +33,9 @@ CELL_BYTES = 11
 # 引擎 playfield 判定（MapClass::IsCellInPlayfield）：
 #   low = W + 2*top,  high = W + 2 + 2*(LocalHeight + top)
 #   要求 low < rx+ry <= high，且 |rx-ry| < W - 2*left
-# 旧地图 Size=85x85 的 low=89，而地形 rx+ry 最小 49 → 上部 21 行
-# 全部落在 playfield 外，只在小地图看到下半部分。
-# 新参数让 rx+ry ∈ [57,221]，正好落在 (56,222] 内，画面 100% 可见。
-W, H = 52, 90
+# 另外雷达表面要求地形最大 diff == W-5，否则 CellToRadarPixel 原点错位。
+# 96x72 画面：diff∈[-95,95] → W=100；sum∈[111,253] ⊂ (104,270]，全部有效。
+W, H = 100, 90
 SHIFT_X = SHIFT_Y = 0
 
 # 地图里所有地形格（平移后）
@@ -47,9 +46,9 @@ for row in range(GRID_H):
         ry = RY0 + row - col + SHIFT_Y
         TERRAIN_CELLS.append((rx, ry))
 
-# 两个 AI 的 MCV 出生点（waypoint 1/2），画面菱形正下方。
+# 两个 AI 的 MCV 出生点（waypoint 1/2），画面菱形正下方（sum=260 > 253）。
 # 用围墙（GAWALL overlay id=2）各围一圈，防止 AI 把 MCV 开进画面干扰。
-MCV_SPOTS = [(60, 75), (75, 60)]
+MCV_SPOTS = [(130, 130), (150, 110)]
 WALL_ID = 2          # GAWALL，RA2 零售 [OverlayTypes] 索引 2
 NO_OVERLAY = 0xFF
 OVERLAY_SIDE = 512   # Retail grid side (1 << 9)
@@ -139,9 +138,9 @@ def main():
     cx = RX0 + GRID_W // 2
     cy = RY0 + GRID_H // 2
     starts = [
-        (cx, cy),                    # 0: 观战镜头 -> 画面中心 (29,70)
-        MCV_SPOTS[0],                # 1: MCV，sum=135 画面外底部
-        MCV_SPOTS[1],                # 2: MCV，sum=135 画面外底部
+        (cx, cy),                    # 0: 观战镜头 -> 画面中心 (56,139)
+        MCV_SPOTS[0],                # 1: MCV，sum=260 画面外底部
+        MCV_SPOTS[1],                # 2: MCV，sum=260 画面外底部
     ]
 
     lines = []
